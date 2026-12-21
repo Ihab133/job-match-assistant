@@ -1,0 +1,21 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+.pytest_cache/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+infra/*.zip
+
+# Secrets and private data
+.env
+.env.*
+*.pem
+*.key
+private/
+my-cv/
