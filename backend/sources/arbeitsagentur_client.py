@@ -11,13 +11,17 @@ DETAILS_URL = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/j
 HEADERS = {"X-API-Key": "jobboerse-jobsuche"}
 
 
-def search_jobs(word, city, radius, limit=5):
-    """Search for jobs from the last 30 days. The radius is in kilometres."""
+def search_jobs(word, city, radius, group, limit=5):
+    """Search one group of jobs from the last 30 days.
+
+    The radius is in kilometres. The group is 1 (normal work)
+    or 34 (internship, thesis, student job).
+    """
     params = {
         "was": word,
         "wo": city,
         "umkreis": radius,
-        "angebotsart": 1,  # 1 = normal work
+        "angebotsart": group,
         "veroeffentlichtseit": 30,
         "page": 1,
         "size": limit,
