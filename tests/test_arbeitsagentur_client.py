@@ -12,7 +12,7 @@ class ClientTest(unittest.TestCase):
     def test_search_asks_the_right_question(self, fake_urlopen):
         fake_urlopen.return_value = io.BytesIO(b'{"ergebnisliste": []}')
 
-        answer = client.search_jobs("Werkstudent Informatik", "Stuttgart", 30)
+        answer = client.search_jobs("Werkstudent Informatik", "Stuttgart", 30, 34)
 
         self.assertEqual(answer, {"ergebnisliste": []})
         request = fake_urlopen.call_args.args[0]
@@ -21,6 +21,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(question["was"], ["Werkstudent Informatik"])
         self.assertEqual(question["wo"], ["Stuttgart"])
         self.assertEqual(question["umkreis"], ["30"])
+        self.assertEqual(question["angebotsart"], ["34"])
         self.assertEqual(question["size"], ["5"])
         # Python stores header names as "X-api-key".
         self.assertEqual(request.get_header("X-api-key"), "jobboerse-jobsuche")
