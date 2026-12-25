@@ -1,0 +1,61 @@
+{
+  "ergebnisliste": [
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Promotion - Industrial Sabbatical on Embodiment-Aware Transfer of Human Skills to Robots",
+      "quereinstiegGeeignet": false,
+      "arbeitszeitSchichtNachtWochenende": false,
+      "arbeitszeitTeilzeitAbend": false,
+      "arbeitszeitTeilzeitNachmittag": false,
+      "arbeitszeitTeilzeitVormittag": false,
+      "arbeitszeitTeilzeitFlexibel": false,
+      "arbeitszeitVollzeit": true,
+      "eintrittszeitraum": {"von": "2027-02-01"},
+      "verguetungsangabe": "KEINE_ANGABEN",
+      "vertragsdauer": "BEFRISTET",
+      "befristungInMonaten": 6,
+      "istGeringfuegigeBeschaeftigung": false,
+      "stellenlokationen": [
+        {
+          "adresse": {"plz": "71272", "ort": "Renningen", "region": "BADEN_WUERTTEMBERG", "land": "DEUTSCHLAND"},
+          "breite": 48.7706685,
+          "laenge": 8.9269302
+        }
+      ],
+      "homeofficemoeglich": false,
+      "chiffrenummer": "REF301801H",
+      "veroeffentlichungszeitraum": {"von": "2026-11-26"},
+      "datumErsteVeroeffentlichung": "2026-11-26",
+      "aenderungsdatum": "2026-11-26T20:47:19.025",
+      "hauptberuf": "Fachwirt/in - Marktforschung",
+      "firma": "Robert Bosch GmbH",
+      "arbeitgeberKundennummerHash": "iZ1qVUSwSUBsMgarpsprvZYrvnsj_BfNcQt_jaCgINA=",
+      "referenznummer": "15986-REF301801H-3600d7f-S",
+      "entfernung": 18,
+      "alleBerufe": ["Fachwirt/in - Marktforschung"]
+    },
+    {
+      "stellenangebotsart": "ARBEIT",
+      "stellenangebotsTitel": "Werkstudent (m/w/d) Softwareentwicklung",
+      "arbeitszeitVollzeit": false,
+      "vertragsdauer": "UNBEFRISTET",
+      "stellenlokationen": [
+        {
+          "adresse": {"plz": "70173", "ort": "Stuttgart", "region": "BADEN_WUERTTEMBERG", "land": "DEUTSCHLAND"},
+          "breite": 48.78,
+          "laenge": 9.18
+        }
+      ],
+      "homeofficemoeglich": true,
+      "datumErsteVeroeffentlichung": "2026-12-15",
+      "aenderungsdatum": "2026-12-15T08:00:00.000",
+      "firma": "Beispiel GmbH",
+      "referenznummer": "10000-1234567890-S",
+      "entfernung": 0
+    }
+  ],
+  "maxErgebnisse": 2,
+  "page": 1,
+  "size": 10,
+  "facetten": {}
+}
