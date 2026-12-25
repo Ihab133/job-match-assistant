@@ -2,9 +2,11 @@ import json
 import unittest
 from pathlib import Path
 
-from backend.sources.arbeitsagentur import parse_jobs
+from backend.sources.arbeitsagentur import parse_details, parse_jobs
 
-SAMPLE = Path(__file__).parent / "fixtures" / "search_sample.json"
+FIXTURES = Path(__file__).parent / "fixtures"
+SAMPLE = FIXTURES / "search_sample.json"
+DETAILS_SAMPLE = FIXTURES / "details_sample.json"
 
 
 class ParseJobsTest(unittest.TestCase):
@@ -34,6 +36,30 @@ class ParseJobsTest(unittest.TestCase):
         self.assertEqual(jobs[0]["job_number"], "123")
         self.assertIsNone(jobs[0]["company"])
         self.assertIsNone(jobs[0]["city"])
+
+
+class ParseDetailsTest(unittest.TestCase):
+    def test_sample_becomes_clean_details(self):
+        data = json.loads(DETAILS_SAMPLE.read_text(encoding="utf-8"))
+
+        details = parse_details(data)
+
+        self.assertEqual(details["job_number"], "10000-1234567890-S")
+        self.assertTrue(
+            details["description"].startswith(
+                "Job Title: Werkstudent (m/w/d) Softwareentwicklung\n\n"
+                "Job Description:\n"
+            )
+        )
+        self.assertTrue(
+            details["description"].endswith("Wir freuen uns auf Ihre Bewerbung!")
+        )
+        self.assertNotIn("\\n", details["description"])
+
+    def test_missing_description_becomes_none(self):
+        details = parse_details({"referenznummer": "123"})
+
+        self.assertEqual(details, {"job_number": "123", "description": None})
 
 
 if __name__ == "__main__":

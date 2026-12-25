@@ -1,4 +1,4 @@
-"""Turn Arbeitsagentur search answers into a clean list of jobs."""
+"""Turn Arbeitsagentur answers into clean job data."""
 
 
 def parse_jobs(data):
@@ -26,3 +26,15 @@ def first_city(job):
         return None
     address = locations[0].get("adresse") or {}
     return address.get("ort")
+
+
+def parse_details(data):
+    """Return the job number and full description from a details answer."""
+    description = data.get("stellenangebotsBeschreibung")
+    if description is not None:
+        # Some answers contain the two characters \ and n, not a real new line.
+        description = description.replace("\\n", "\n")
+    return {
+        "job_number": data.get("referenznummer"),
+        "description": description,
+    }
