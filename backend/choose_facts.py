@@ -124,37 +124,42 @@ def get_job(job_number):
 
 
 def check_requirements(answer, items):
-    """Return pairs of requirement and valid proof. Never trust the answer."""
+    """Return pairs of requirement and valid proof, and what we removed.
+
+    Never trust the answer.
+    """
     if not isinstance(answer.get("requirements"), list):
         raise ValueError("Nova's answer has no list of requirements")
 
-    requirements = []
+    requirements, removed = [], []
     for entry in answer["requirements"]:
         name = entry.get("requirement") if isinstance(entry, dict) else None
         if not isinstance(name, str) or not isinstance(entry.get("proof"), list):
-            print("Removed invalid requirement:", entry)
+            removed.append(f"Removed invalid requirement: {entry}")
         elif len(requirements) == MAX_REQUIREMENTS:
-            print(f"Removed requirement, more than {MAX_REQUIREMENTS}:", name)
+            removed.append(f"Removed requirement, more than {MAX_REQUIREMENTS}: {name}")
         else:
-            requirements.append((name, check_proof(name, entry["proof"], items)))
+            proof, removed_proof = check_proof(name, entry["proof"], items)
+            requirements.append((name, proof))
+            removed += removed_proof
 
     if not requirements:
         raise ValueError("Nova listed no valid requirement")
-    return requirements
+    return requirements, removed
 
 
 def check_proof(name, proof, items):
-    valid = []
+    valid, removed = [], []
     for item_id in proof:
         if not isinstance(item_id, str) or item_id not in items:
-            print(f"Removed unknown proof for {name}:", item_id)
+            removed.append(f"Removed unknown proof for {name}: {item_id}")
         elif item_id in valid:
-            print(f"Removed repeated proof for {name}:", item_id)
+            removed.append(f"Removed repeated proof for {name}: {item_id}")
         elif len(valid) == MAX_PROOF:
-            print(f"Removed proof for {name}, more than {MAX_PROOF}:", item_id)
+            removed.append(f"Removed proof for {name}, more than {MAX_PROOF}: {item_id}")
         else:
             valid.append(item_id)
-    return valid
+    return valid, removed
 
 
 def pick_facts(requirements, facts):
@@ -190,28 +195,40 @@ def print_requirements(requirements, items):
             print("    no proof")
 
 
-def choose_facts(job_number):
-    profile = load_profile()
+def choose_facts(job_number, profile):
+    """Ask Nova about one job and return the checked result."""
     facts = collect_facts(profile)
     skills = collect_skills(profile)
     items = {**facts, **skills, **collect_languages(profile)}
 
     job = get_job(job_number)
-    print("Job:", job["title"])
-
     message = build_message(job["description"], items)
     schema = build_schema(list(items))
     answer, tokens = ask_nova(RULES, message, "list_requirements", schema)
+    requirements, removed = check_requirements(answer, items)
 
-    requirements = check_requirements(answer, items)
-    chosen = pick_facts(requirements, facts)
-    matching = pick_skills(requirements, skills)
-    missing = [name for name, proof in requirements if not proof]
+    return {
+        "title": job["title"],
+        "items": items,
+        "removed": removed,
+        "requirements": requirements,
+        "facts": pick_facts(requirements, facts),
+        "skills": pick_skills(requirements, skills),
+        "missing": [name for name, proof in requirements if not proof],
+        "tokens": tokens,
+    }
 
-    print_requirements(requirements, items)
-    print_list("Chosen facts", [f"{i}: {facts[i]['text']}" for i in chosen])
-    print_list("Matching skills", [skills[i]["text"] for i in matching])
-    print_list("Missing (no proof found, please check)", missing)
+
+def print_result(result):
+    items, tokens = result["items"], result["tokens"]
+
+    print("Job:", result["title"])
+    for line in result["removed"]:
+        print(line)
+    print_requirements(result["requirements"], items)
+    print_list("Chosen facts", [f"{i}: {items[i]['text']}" for i in result["facts"]])
+    print_list("Matching skills", [items[i]["text"] for i in result["skills"]])
+    print_list("Missing (no proof found, please check)", result["missing"])
     print("\nTokens:", tokens["inputTokens"], "in,", tokens["outputTokens"], "out")
 
 
@@ -221,7 +238,7 @@ def main():
     args = parser.parse_args()
 
     try:
-        choose_facts(args.job_number)
+        print_result(choose_facts(args.job_number, load_profile()))
     except Exception as error:
         raise SystemExit(f"Stopped: {type(error).__name__}: {error}")
 

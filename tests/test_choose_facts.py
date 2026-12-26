@@ -11,8 +11,10 @@ from backend.choose_facts import (
     choose_facts,
     collect_facts,
     collect_skills,
+    load_profile,
     main,
     pick_facts,
+    print_result,
 )
 
 # This person is invented.
@@ -89,7 +91,7 @@ class ChooseFactsTest(unittest.TestCase):
     def run_and_read(self):
         output = io.StringIO()
         with redirect_stdout(output):
-            choose_facts("123")
+            print_result(choose_facts("123", load_profile()))
         return output.getvalue()
 
     def run_main_and_read_error(self):
