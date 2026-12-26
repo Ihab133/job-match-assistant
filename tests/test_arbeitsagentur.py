@@ -45,6 +45,7 @@ class ParseDetailsTest(unittest.TestCase):
         details = parse_details(data)
 
         self.assertEqual(details["job_number"], "10000-1234567890-S")
+        self.assertEqual(details["title"], "Werkstudent (m/w/d) Softwareentwicklung")
         self.assertTrue(
             details["description"].startswith(
                 "Job Title: Werkstudent (m/w/d) Softwareentwicklung\n\n"
@@ -59,7 +60,9 @@ class ParseDetailsTest(unittest.TestCase):
     def test_missing_description_becomes_none(self):
         details = parse_details({"referenznummer": "123"})
 
-        self.assertEqual(details, {"job_number": "123", "description": None})
+        self.assertEqual(
+            details, {"job_number": "123", "title": None, "description": None}
+        )
 
 
 if __name__ == "__main__":

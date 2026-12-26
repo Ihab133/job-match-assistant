@@ -29,12 +29,13 @@ def first_city(job):
 
 
 def parse_details(data):
-    """Return the job number and full description from a details answer."""
+    """Return the job number, title and full description from a details answer."""
     description = data.get("stellenangebotsBeschreibung")
     if description is not None:
         # Some answers contain the two characters \ and n, not a real new line.
         description = description.replace("\\n", "\n")
     return {
         "job_number": data.get("referenznummer"),
+        "title": data.get("stellenangebotsTitel"),
         "description": description,
     }
