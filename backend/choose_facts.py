@@ -1,19 +1,10 @@
-"""Find out which facts from my profile fit a job.
-
-Nova lists what the job wants and which profile IDs prove it.
-Our code checks the IDs and chooses the facts. The proof we print
-always comes from the profile.
-
-Example:
-python3 -m backend.choose_facts 10000-1234567890-S
-"""
-
 import argparse
 import json
 import urllib.error
 from pathlib import Path
 
 from backend.ai.nova_client import ask_nova
+from backend.match import match_score
 from backend.sources.arbeitsagentur import parse_details
 from backend.sources.arbeitsagentur_client import get_details
 
@@ -48,7 +39,6 @@ def load_profile():
 
 
 def collect_facts(profile):
-    """Give each fact an ID, for example project-leak.1."""
     facts = {}
     for section in SECTIONS:
         for entry in profile.get(section, []):
@@ -61,17 +51,15 @@ def collect_facts(profile):
 
 
 def collect_skills(profile):
-    """Give each skill an ID, for example skill.Python."""
     groups = profile.get("skills", [])
-    if isinstance(groups, dict):  # {"tools": ["Git", "Docker"]}
+    if isinstance(groups, dict):
         lists = list(groups.values())
-    else:  # [{"group": "tools", "names": ["Git", "Docker"]}]
+    else:
         lists = [v for group in groups for v in group.values() if isinstance(v, list)]
     return {f"skill.{name}": {"text": name} for names in lists for name in names}
 
 
 def collect_languages(profile):
-    """Give each language an ID, for example language.German."""
     return {
         f"language.{name}": {"text": f"{name}: {level}"}
         for name, level in profile.get("languages", {}).items()
@@ -79,13 +67,11 @@ def collect_languages(profile):
 
 
 def build_message(job_text, items):
-    """Build the text for Nova: the job and our list, never contact."""
     profile = [{"id": item_id, **item} for item_id, item in items.items()]
     return json.dumps({"job_text": job_text, "profile": profile}, ensure_ascii=False)
 
 
 def build_schema(allowed_ids):
-    """Build the form. "enum" means: choose only from this list."""
     requirement = {
         "type": "object",
         "properties": {
@@ -124,10 +110,6 @@ def get_job(job_number):
 
 
 def check_requirements(answer, items):
-    """Return pairs of requirement and valid proof, and what we removed.
-
-    Never trust the answer.
-    """
     if not isinstance(answer.get("requirements"), list):
         raise ValueError("Nova's answer has no list of requirements")
 
@@ -163,7 +145,6 @@ def check_proof(name, proof, items):
 
 
 def pick_facts(requirements, facts):
-    """Take the best fact of each requirement first, then the second ones."""
     chosen = []
     for position in range(MAX_PROOF):
         for _, proof in requirements:
@@ -174,7 +155,6 @@ def pick_facts(requirements, facts):
 
 
 def pick_skills(requirements, skills):
-    """Return each skill that Nova used as proof, only once."""
     used = [item_id for _, proof in requirements for item_id in proof]
     return [item_id for item_id in dict.fromkeys(used) if item_id in skills]
 
@@ -196,7 +176,6 @@ def print_requirements(requirements, items):
 
 
 def choose_facts(job_number, profile):
-    """Ask Nova about one job and return the checked result."""
     facts = collect_facts(profile)
     skills = collect_skills(profile)
     items = {**facts, **skills, **collect_languages(profile)}
@@ -223,6 +202,7 @@ def print_result(result):
     items, tokens = result["items"], result["tokens"]
 
     print("Job:", result["title"])
+    print("Match:", match_score(result["requirements"]), "%")
     for line in result["removed"]:
         print(line)
     print_requirements(result["requirements"], items)
