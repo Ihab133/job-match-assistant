@@ -23,6 +23,8 @@ List what the job asks from the person: at most 10 short requirements, the
 most important first. For each one, give 0 to 2 profile IDs as proof, the
 strongest first.
 
+- List only what a CV can prove: degree, skills, experience and languages.
+  Leave out personality, soft skills and interests.
 - Proof must directly show the requirement. A similar topic is not proof.
 - An empty list is better than weak proof. Many requirements may have none.
 - Look through the whole profile before you leave proof empty.
