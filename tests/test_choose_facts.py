@@ -156,6 +156,7 @@ class ChooseFactsTest(unittest.TestCase):
         self.assertEqual(
             text,
             """Job: Werkstudent Python
+Match: 67 %
 
 Requirements with proof (please check):
 - Robots
