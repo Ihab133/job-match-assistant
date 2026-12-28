@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 
 from backend.choose_facts import choose_facts, load_profile
 from backend.find_jobs import remove_duplicates, search_all_groups
+from backend.make_cv import CV_FOLDER, file_name, make_cv
 from backend.match import match_score
 
 app = FastAPI()
@@ -30,3 +32,11 @@ def check_match(job_number: str):
         "score": match_score(result["requirements"]),
         "requirements": requirements,
     }
+
+@app.post("/jobs/{job_number}/cv")
+def create_cv(job_number: str):
+    try:
+        make_cv(job_number)
+    except SystemExit as error:
+        raise HTTPException(404, str(error))
+    return FileResponse(CV_FOLDER / file_name(job_number))
