@@ -15,6 +15,7 @@ type Match = {
 function JobCard({ job }: { job: Job }) {
   const [match, setMatch] = useState<Match | null>(null)
   const [message, setMessage] = useState('')
+  const [cvUrl, setCvUrl] = useState('')
 
   async function checkMatch() {
     setMatch(null)
@@ -28,12 +29,27 @@ function JobCard({ job }: { job: Job }) {
     setMessage('')
   }
 
+  async function makeCv() {
+    setCvUrl('')
+    setMessage('Making your CV...')
+    const response = await fetch(`/jobs/${job.job_number}/cv`, { method: 'POST' })
+    if (!response.ok) {
+      setMessage('CV failed. Look at the API terminal.')
+      return
+    }
+    const blob = await response.blob()
+    setCvUrl(URL.createObjectURL(blob))
+    setMessage('')
+  }
+
   return (
     <article>
       <h2>{job.title}</h2>
       <p>{job.company}, {job.city}</p>
       <button onClick={checkMatch}>Check my match</button>
+      <button onClick={makeCv}>Make CV</button>
       <p>{message}</p>
+      {cvUrl && <a href={cvUrl} target="_blank">Open my CV</a>}
       {match && (
         <div>
           <p className="score">{match.score} % match</p>
