@@ -1,12 +1,5 @@
 import { useState } from 'react'
-
-type Job = {
-  job_number: string
-  title: string
-  company: string
-  city: string
-  published: string
-}
+import JobCard, { type Job } from './JobCard'
 
 function App() {
   const [word, setWord] = useState('Masterarbeit')
@@ -49,10 +42,7 @@ function App() {
       </div>
       <p>{message}</p>
       {jobs.map((job) => (
-        <article key={job.job_number}>
-          <h2>{job.title}</h2>
-          <p>{job.company}, {job.city}</p>
-        </article>
+        <JobCard key={job.job_number} job={job} />
       ))}
     </main>
   )

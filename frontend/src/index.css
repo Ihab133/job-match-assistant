@@ -57,3 +57,26 @@ h2 {
 article p {
   margin: 0;
 }
+article button {
+  margin-top: 12px;
+}
+
+.score {
+  margin-top: 12px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  margin-top: 10px;
+}
+
+small {
+  display: block;
+  color: #52606d;
+}
